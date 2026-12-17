@@ -1,65 +1,54 @@
 const $ = s => document.querySelector(s);
+const say = t => $('#msg').textContent = t;
+const open = () => $('#next').hidden = false;
 
-function heart() {
-  const h = document.createElement('span');
-  h.className = 'fall';
-  h.textContent = ['❤️','💕','💖','🌹'][Math.floor(Math.random() * 4)];
-  h.style.left = Math.random() * 95 + 'vw';
-  h.style.fontSize = 14 + Math.random() * 24 + 'px';
-  h.style.animationDuration = 3 + Math.random() * 4 + 's';
-  document.body.append(h);
-  setTimeout(() => h.remove(), 7000);
-}
-const burst = () => { for (let i = 0; i < 80; i++) setTimeout(heart, i * 20); };
-setInterval(heart, 600);
-
-// Page 2: reasons
-document.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => {
-  b.classList.add('open');
-  $('#msg').textContent = b.dataset.msg;
-});
-
-// Page 3: typing letter
-const letter = $('#type');
-if (letter) {
-  const text = letter.textContent;
-  let i = 0;
-  letter.textContent = '';
-  const timer = setInterval(() => {
-    letter.textContent = text.slice(0, ++i);
-    if (i >= text.length) clearInterval(timer);
-  }, 40);
-}
-
-// Page 4: game
-let score = 0;
-const target = $('#target');
-if (target) target.onclick = () => {
-  $('#score').textContent = ++score + ' / 10';
-  target.style.left = Math.random() * 75 + '%';
-  target.style.top = Math.random() * 70 + '%';
-  if (score === 10) {
-    target.hidden = true;
-    $('#next').hidden = false;
-    burst();
-  }
+// Page 1: lantern in the dark
+const dark = $('#dark');
+if (dark) dark.onpointermove = dark.onpointerdown = e => {
+  const r = dark.getBoundingClientRect();
+  dark.style.setProperty('--x', e.clientX - r.left + 'px');
+  dark.style.setProperty('--y', e.clientY - r.top + 'px');
 };
 
-// Page 5: the question
-const no = $('#no');
-if (no) {
-  const run = () => {
-    no.style.position = 'fixed';
-    no.style.left = Math.random() * 70 + 'vw';
-    no.style.top = Math.random() * 85 + 'vh';
+// Page 2: stars
+const stars = document.querySelectorAll('[data-msg]');
+stars.forEach(s => s.onclick = () => {
+  s.classList.add('lit');
+  say(s.dataset.msg);
+  if (document.querySelectorAll('.lit').length === stars.length) open();
+});
+
+// Page 3: riddle
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+  if (b.dataset.a === 'yes') {
+    say('Yes. And all of mine lives with you.');
+    open();
+  } else say('Close, my clever one. Try again.');
+});
+
+// Page 4: hold the heart for 3 seconds
+const hold = $('#hold');
+if (hold) {
+  let timer;
+  hold.onpointerdown = () => {
+    hold.classList.add('on');
+    say('Can you feel it...');
+    timer = setTimeout(() => {
+      hold.textContent = '♥';
+      say('It was always yours.');
+      open();
+    }, 3000);
   };
-  no.onpointerenter = run;
-  no.onclick = run;
-  $('#yes').onclick = () => {
-    $('#q').textContent = 'I love you, Sham ❤';
-    $('#answer').textContent = 'You just made me the happiest person. Now come and collect your hug and kiss, babiye!';
-    no.hidden = true;
-    burst();
-    setInterval(burst, 3000);
+  hold.onpointerup = hold.onpointerleave = hold.onpointercancel = () => {
+    clearTimeout(timer);
+    hold.classList.remove('on');
   };
+  hold.oncontextmenu = e => e.preventDefault();
 }
+
+// Page 5: moon
+const moon = $('#moon');
+if (moon) moon.onclick = () => {
+  say('You found the last secret.');
+  $('#end').hidden = false;
+};
